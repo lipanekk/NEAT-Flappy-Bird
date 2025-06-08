@@ -368,17 +368,18 @@ def eval_genomes(genomes, config):
         for pipe in pipes:
             pipe.move()
             # check for collision
-            for bird in birds:
+            for bird in birds[:]:  # iterate over a copy since we may modify birds
                 if pipe.collide(bird, win):
-                    ge[birds.index(bird)].fitness -= 1
-                    nets.pop(birds.index(bird))
-                    ge.pop(birds.index(bird))
-                    birds.pop(birds.index(bird))
+                    idx = birds.index(bird)
+                    ge[idx].fitness -= 1
+                    nets.pop(idx)
+                    ge.pop(idx)
+                    birds.pop(idx)
 
             if pipe.x + pipe.PIPE_TOP.get_width() < 0:
                 rem.append(pipe)
 
-            if not pipe.passed and pipe.x < bird.x:
+            if not pipe.passed and pipe.x < birds[0].x:
                 pipe.passed = True
                 add_pipe = True
 
@@ -392,11 +393,12 @@ def eval_genomes(genomes, config):
         for r in rem:
             pipes.remove(r)
 
-        for bird in birds:
+        for bird in birds[:]:  # iterate over a copy since we may modify birds
             if bird.y + bird.img.get_height() - 10 >= FLOOR or bird.y < -50:
-                nets.pop(birds.index(bird))
-                ge.pop(birds.index(bird))
-                birds.pop(birds.index(bird))
+                idx = birds.index(bird)
+                nets.pop(idx)
+                ge.pop(idx)
+                birds.pop(idx)
 
         draw_window(WIN, birds, pipes, base, score, gen, pipe_ind)
 
